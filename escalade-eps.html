@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🧗 Escalade EPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0e1117;
+      font-family: 'DM Mono', 'Courier New', monospace;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+    input::placeholder { color: #334155; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0e1117; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .flash  { animation: pop 0.4s ease; }
+    .fadein { animation: fadein 0.25s ease both; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0e1117 100%);
+      border-bottom: 2px solid #1e293b;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-sub  { font-size: 10px; letter-spacing: 5px; text-transform: uppercase; color: #475569; font-family: 'Syne', sans-serif; }
+    .header-title{ font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 1px; color: #f8fafc; line-height: 1.1; }
+    #counter-badge {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 6px 14px; font-size: 12px; color: #94a3b8;
+      letter-spacing: 2px; text-transform: uppercase; font-family: 'Syne', sans-serif;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      background: #080c12;
+      border-bottom: 1px solid #1e293b;
+    }
+    .nav-btn {
+      flex: 1; padding: 12px 4px; border: none; cursor: pointer;
+      font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; background: transparent;
+      color: #334155; border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-btn.active { color: #f8fafc; border-bottom-color: #f59e0b; }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1; padding: 18px 16px;
+      max-width: 560px; width: 100%; margin: 0 auto;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── LABEL / EMPTY ── */
+    .label {
+      font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+      color: #475569; margin-bottom: 10px; font-family: 'Syne', sans-serif;
+    }
+    .empty {
+      color: #1e293b; text-align: center; font-size: 15px;
+      margin-top: 40px; letter-spacing: 1px;
+    }
+
+    /* ── INPUT ROW ── */
+    .input-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .main-input {
+      flex: 1; padding: 12px 14px;
+      background: #0d1117; border: 1.5px solid #1e293b; border-radius: 8px;
+      color: #e2e8f0; font-size: 15px; font-family: 'DM Mono', monospace; outline: none;
+    }
+    .btn-add {
+      padding: 12px 18px; background: #f59e0b; border: none; border-radius: 8px;
+      color: #0e1117; font-size: 18px; font-weight: 900; cursor: pointer;
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* ── SEXE TOGGLE ── */
+    .sexe-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .sexe-btn {
+      flex: 1; padding: 10px; border-radius: 8px; border: 2px solid #1e293b;
+      background: #0d1117; color: #475569; font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: 'Syne', sans-serif; transition: all 0.15s;
+    }
+    .sexe-btn.G.active { border-color: #3b82f6; background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .sexe-btn.F.active { border-color: #ec4899; background: rgba(236,72,153,0.15);  color: #f472b6; }
+
+    /* ── ELEVE CARD ── */
+    .eleve-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0d1117; border: 1.5px solid #1e293b; border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 8px;
+    }
+    .eleve-left  { display: flex; align-items: center; gap: 10px; }
+    .sexe-badge  { font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 6px; font-family: 'Syne', sans-serif; }
+    .sexe-badge.G { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.27); }
+    .sexe-badge.F { background: rgba(236,72,153,0.15);  color: #f472b6; border: 1px solid rgba(236,72,153,0.27); }
+    .eleve-nom   { font-size: 16px; font-weight: 500; color: #f1f5f9; }
+    .eleve-meta  { font-size: 11px; color: #475569; margin-top: 2px; letter-spacing: 1px; }
+    .btn-rm      { background: none; border: none; color: #334155; font-size: 18px; cursor: pointer; padding: 0 4px; }
+    .confirm-del { display: flex; gap: 6px; }
+    .btn-danger  { padding: 6px 12px; background: #ef4444; border: none; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Syne', sans-serif; }
+    .btn-ghost   { padding: 6px 12px; background: transparent; border: 1px solid #334155; border-radius: 6px; color: #64748b; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Syne', sans-serif; }
+
+    /* ── START BTN ── */
+    .btn-start {
+      width: 100%; margin-top: 20px; padding: 16px;
+      background: #f59e0b; border: none; border-radius: 10px;
+      color: #0e1117; font-size: 17px; font-weight: 700; cursor: pointer;
+      font-family: 'Syne', sans-serif; letter-spacing: 2px; text-transform: uppercase;
+    }
+
+    /* ── NIVEAU PILLS ── */
+    .niveaux-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .niv-btn {
+      padding: 9px 12px; border-radius: 8px; border: 2px solid #1e293b;
+      background: #0d1117; color: #475569; font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: 'Syne', sans-serif; min-width: 44px;
+      transition: all 0.15s; text-align: center;
+    }
+
+    /* ── SECTEUR GRID ── */
+    .secteur-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr);
+      gap: 6px; margin-bottom: 24px;
+    }
+    .sect-btn {
+      padding: 9px 4px; border-radius: 7px; border: 1.5px solid #1e293b;
+      background: #0d1117; color: #475569; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: 'Syne', sans-serif; transition: all 0.12s;
+      text-align: center;
+    }
+    .sect-btn.active { border-color: #6366f1; background: rgba(99,102,241,0.15); color: #818cf8; }
+
+    /* ── ELEVE SELECT PILLS ── */
+    .eleve-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .eleve-pill {
+      padding: 8px 14px; border-radius: 8px; border: 1.5px solid #1e293b;
+      background: #0d1117; color: #64748b; font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .eleve-pill.active { border-color: #f59e0b; background: rgba(245,158,11,0.12); color: #f59e0b; }
+    .pill-sexe { font-size: 11px; }
+    .pill-sexe.G { color: #60a5fa; }
+    .pill-sexe.F { color: #f472b6; }
+
+    /* ── ENREGISTRER BTN ── */
+    #btn-enregistrer {
+      width: 100%; padding: 18px; border-radius: 12px; border: none;
+      font-size: 18px; font-weight: 700; cursor: pointer;
+      font-family: 'Syne', sans-serif; letter-spacing: 2px; text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    /* ── LIVE NOTE ── */
+    #live-note {
+      margin-top: 14px; background: #0d1117; border: 1px solid #1e293b;
+      border-radius: 10px; padding: 12px 16px;
+      display: none;
+      grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center;
+    }
+    .live-col .live-sub  { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #475569; margin-bottom: 4px; font-family: 'Syne', sans-serif; }
+    .live-col .live-val  { font-size: 18px; font-weight: 700; font-family: 'Syne', sans-serif; }
+    .live-col .live-note { font-size: 22px; font-weight: 800; font-family: 'Syne', sans-serif; }
+    .live-col .live-12   { font-size: 11px; color: #475569; }
+
+    /* ── VOIES LIST ── */
+    #voies-list { margin-top: 20px; }
+    .voie-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0d1117; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 9px 14px; margin-bottom: 6px;
+    }
+    .voie-left { display: flex; align-items: center; gap: 12px; }
+    .niv-tag {
+      border-radius: 6px; padding: 3px 10px;
+      font-size: 14px; font-weight: 700; font-family: 'Syne', sans-serif;
+    }
+    .voie-sect { font-size: 12px; color: #475569; }
+    .btn-del-voie { background: none; border: none; color: #334155; font-size: 14px; cursor: pointer; }
+
+    /* ── RECAP ── */
+    .recap-card {
+      background: #0d1117; border: 1.5px solid #1e293b;
+      border-radius: 12px; margin-bottom: 10px; overflow: hidden;
+    }
+    .recap-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+    }
+    .recap-left { display: flex; align-items: center; gap: 10px; }
+    .recap-rank { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: #334155; }
+    .recap-name { font-size: 16px; font-weight: 500; color: #f1f5f9; }
+    .recap-meta { font-size: 11px; color: #475569; margin-top: 1px; letter-spacing: 1px; }
+    .recap-note-wrap { text-align: right; min-width: 80px; }
+    .recap-note { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; line-height: 1; }
+    .recap-note-sub { font-size: 10px; color: #475569; margin-top: 3px; letter-spacing: 1px; }
+    .recap-voies { padding: 8px 16px 12px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .voie-chip {
+      border-radius: 5px; padding: 2px 8px;
+      font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 700;
+    }
+
+    /* ── BAREME ── */
+    .info-box {
+      background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 18px;
+      font-size: 12px; color: #94a3b8; line-height: 1.8;
+    }
+    .info-box .info-title { color: #f59e0b; font-weight: 700; font-family: 'Syne', sans-serif; font-size: 13px; margin-bottom: 4px; }
+    .table-wrap {
+      background: #0d1117; border: 1.5px solid #1e293b;
+      border-radius: 12px; overflow: hidden; margin-bottom: 18px;
+    }
+    .table-head {
+      display: grid; padding: 8px 14px; background: #1e293b;
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: #64748b; font-family: 'Syne', sans-serif;
+    }
+    .table-row { display: grid; padding: 9px 14px; border-top: 1px solid #1e293b; align-items: center; }
+    .table-row.even { background: #0d1117; }
+    .table-row.odd  { background: #080c12; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-3c { grid-template-columns: 1fr 1fr 1fr; }
+    .tc { text-align: center; }
+    .tr { text-align: right; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="header-sub">EPS Lycée — Observation</div>
+    <div class="header-title">🧗 Escalade</div>
+  </div>
+  <div id="counter-badge">0 élève</div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn active" data-view="eleves">👤 Élèves</button>
+  <button class="nav-btn"        data-view="grimpe">🧗 Grimpe</button>
+  <button class="nav-btn"        data-view="recap" >🏆 Récap</button>
+  <button class="nav-btn"        data-view="bareme">📊 Barème</button>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ══ ÉLÈVES ══ -->
+  <div class="view active" id="view-eleves">
+    <div class="label">Ajouter un élève</div>
+    <div class="sexe-row">
+      <button class="sexe-btn G active" id="sexe-G" onclick="setSexe('G')">♂ Garçon</button>
+      <button class="sexe-btn F"        id="sexe-F" onclick="setSexe('F')">♀ Fille</button>
+    </div>
+    <div class="input-row">
+      <input class="main-input" id="nom-input" placeholder="Prénom Nom…"
+             onkeydown="if(event.key==='Enter')addEleve()"/>
+      <button class="btn-add" onclick="addEleve()">+</button>
+    </div>
+    <div class="label" id="liste-label">Liste (0)</div>
+    <div id="eleves-list"></div>
+    <button class="btn-start" id="btn-start" onclick="goView('grimpe')" style="display:none">
+      Commencer →
+    </button>
+  </div>
+
+  <!-- ══ GRIMPE ══ -->
+  <div class="view" id="view-grimpe">
+    <div id="grimpe-empty" class="empty" style="display:none">Ajoutez des élèves d'abord</div>
+    <div id="grimpe-content">
+      <div class="label">Élève</div>
+      <div class="eleve-pills" id="eleve-pills"></div>
+
+      <div class="label">Niveau de la voie</div>
+      <div class="niveaux-grid" id="niveaux-grid"></div>
+
+      <div class="label">Secteur</div>
+      <div class="secteur-grid" id="secteur-grid"></div>
+
+      <button id="btn-enregistrer" onclick="enregistrerVoie()">Sélectionnez un élève</button>
+
+      <div id="live-note">
+        <div class="live-col">
+          <div class="live-sub">Cot. moy.</div>
+          <div class="live-val" id="live-cot">—</div>
+          <div class="live-12" id="live-cot-note">—</div>
+        </div>
+        <div class="live-col">
+          <div class="live-sub">Distance</div>
+          <div class="live-val" id="live-dist" style="color:#6366f1">—</div>
+          <div class="live-12" id="live-dist-note">—</div>
+        </div>
+        <div class="live-col">
+          <div class="live-sub">Note</div>
+          <div class="live-note" id="live-finale">—</div>
+          <div class="live-12">/12</div>
+        </div>
+      </div>
+
+      <div id="voies-list"></div>
+    </div>
+  </div>
+
+  <!-- ══ RÉCAP ══ -->
+  <div class="view" id="view-recap">
+    <div class="label" id="recap-label">Classement (0 élèves)</div>
+    <div id="recap-list"></div>
+  </div>
+
+  <!-- ══ BARÈME ══ -->
+  <div class="view" id="view-bareme">
+    <div class="info-box">
+      <div class="info-title">ℹ Règle d'évaluation /12</div>
+      <div>📐 <strong style="color:#e2e8f0">Note cotation</strong> : moyenne des 3 meilleures voies → lookup selon sexe</div>
+      <div>📏 <strong style="color:#e2e8f0">Note distance</strong> : 4 voies max × 7m → barème distance</div>
+      <div>🏆 <strong style="color:#e2e8f0">Note finale</strong> = (note cotation + note distance) ÷ 2</div>
+    </div>
+
+    <div class="label">Barème distance (1 voie = 7m, 4 max)</div>
+    <div class="table-wrap" id="table-dist"></div>
+
+    <div class="label">Barème cotation (3 meilleures voies)</div>
+    <div class="table-wrap" id="table-cot"></div>
+  </div>
+
+</main>
+
+<script>
+// ─── DONNÉES ────────────────────────────────────────────────────────────────
+const NIVEAUX_COTATION = ["/","1m","3m","5m","3a","3b","3c","4a","4b","4c","5a","5b","5c","6a","6b","6c"];
+const NIVEAUX_GRIMPE   = ["3a","3b","3c","4a","4b","4c","5a","5b","5c","6a","6b","6c"];
+const SECTEURS = Array.from({length:16},(_,i)=>i+1);
+
+const NOTE_COTATION = {
+  G: {"/":0,"1m":0,"3m":0.5,"5m":1,"3a":2,"3b":3,"3c":4,"4a":5,"4b":6,"4c":7,"5a":9,"5b":11,"5c":12,"6a":12,"6b":12,"6c":12},
+  F: {"/":0,"1m":0.5,"3m":1,"5m":2,"3a":3,"3b":4,"3c":5,"4a":6,"4b":7,"4c":9,"5a":11,"5b":12,"5c":12,"6a":12,"6b":12,"6c":12},
+};
+
+const COULEUR_NIV = {
+  "3a":"#6ee7b7","3b":"#34d399","3c":"#10b981",
+  "4a":"#67e8f9","4b":"#22d3ee","4c":"#06b6d4",
+  "5a":"#fde68a","5b":"#fcd34d","5c":"#f59e0b",
+  "6a":"#fca5a5","6b":"#f87171","6c":"#ef4444",
+};
+
+function couleurNiv(n)  { return COULEUR_NIV[n] || "#94a3b8"; }
+function couleurNote(n) { return n>=10?"#22c55e":n>=7?"#f59e0b":n>=4?"#f97316":"#ef4444"; }
+function idxNiv(n)      { return NIVEAUX_COTATION.indexOf(n); }
+
+function noteDistance(nb) {
+  const m = Math.min(nb,4)*7;
+  if (m>=28) return 12;
+  if (m>=21) return 10+((m-21)/7)*2;
+  if (m>=14) return 7+((m-14)/7)*3;
+  if (m>=7)  return 3+((m-7)/7)*4;
+  return (m/7)*3;
+}
+
+function cotationMoyenne(voies) {
+  if (!voies||!voies.length) return "/";
+  const sorted = [...voies].sort((a,b)=>idxNiv(b.niveau)-idxNiv(a.niveau));
+  const top3   = sorted.slice(0,3);
+  const avg    = top3.reduce((s,v)=>s+idxNiv(v.niveau),0)/top3.length;
+  return NIVEAUX_COTATION[Math.floor(avg)];
+}
+
+function calcNote(voies, sexe) {
+  if (!voies||!voies.length) return 0;
+  const cotMoy  = cotationMoyenne(voies);
+  const noteCot = NOTE_COTATION[sexe][cotMoy]??0;
+  const noteDist= noteDistance(voies.length);
+  return +((noteCot+noteDist)/2).toFixed(1);
+}
+
+function meilleurNiveau(voies) {
+  if (!voies||!voies.length) return null;
+  return voies.reduce((b,v)=>idxNiv(v.niveau)>idxNiv(b.niveau)?v:b, voies[0]);
+}
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('escalade-eps');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return { eleves:[], voies:{}, sexeInput:'G', niveauSel:'5a', secteurSel:1, selectedEleve:null };
+}
+
+function saveState() {
+  try { localStorage.setItem('escalade-eps', JSON.stringify(state)); } catch(e){}
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────────
+let currentView = 'eleves';
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => goView(btn.dataset.view));
+});
+
+function goView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelector(`.nav-btn[data-view="${v}"]`).classList.add('active');
+  render();
+}
+
+// ─── SEXE ────────────────────────────────────────────────────────────────────
+function setSexe(s) {
+  state.sexeInput = s;
+  document.getElementById('sexe-G').classList.toggle('active', s==='G');
+  document.getElementById('sexe-F').classList.toggle('active', s==='F');
+  saveState();
+}
+
+// ─── ÉLÈVES ──────────────────────────────────────────────────────────────────
+function addEleve() {
+  const n = document.getElementById('nom-input').value.trim();
+  if (!n || state.eleves.find(e=>e.nom===n)) return;
+  state.eleves.push({nom:n, sexe:state.sexeInput});
+  if (!state.voies[n]) state.voies[n] = [];
+  document.getElementById('nom-input').value = '';
+  saveState();
+  render();
+}
+
+let confirmDelNom = null;
+
+function askConfirmDel(nom) {
+  confirmDelNom = nom;
+  render();
+}
+function cancelDel() {
+  confirmDelNom = null;
+  render();
+}
+function removeEleve(nom) {
+  state.eleves = state.eleves.filter(e=>e.nom!==nom);
+  delete state.voies[nom];
+  if (state.selectedEleve===nom) state.selectedEleve = null;
+  confirmDelNom = null;
+  saveState();
+  render();
+}
+
+// ─── GRIMPE ──────────────────────────────────────────────────────────────────
+function selectEleve(nom) {
+  state.selectedEleve = nom;
+  saveState();
+  render();
+}
+
+function selectNiveau(n) {
+  state.niveauSel = n;
+  saveState();
+  renderGrimpe();
+}
+
+function selectSecteur(s) {
+  state.secteurSel = s;
+  saveState();
+  renderGrimpe();
+}
+
+function enregistrerVoie() {
+  if (!state.selectedEleve) return;
+  state.voies[state.selectedEleve].push({
+    niveau: state.niveauSel,
+    secteur: state.secteurSel,
+    ts: Date.now()
+  });
+  saveState();
+  const btn = document.getElementById('btn-enregistrer');
+  btn.classList.add('flash');
+  setTimeout(()=>btn.classList.remove('flash'), 600);
+  renderGrimpe();
+  renderRecap();
+}
+
+function supprimerVoie(nom, idx) {
+  state.voies[nom].splice(idx, 1);
+  saveState();
+  render();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderHeader();
+  renderEleves();
+  renderGrimpe();
+  renderRecap();
+  renderBareme();
+  setSexe(state.sexeInput);
+}
+
+function renderHeader() {
+  const n = state.eleves.length;
+  document.getElementById('counter-badge').textContent = n+' élève'+(n>1?'s':'');
+}
+
+function renderEleves() {
+  const list = document.getElementById('eleves-list');
+  const lbl  = document.getElementById('liste-label');
+  const btn  = document.getElementById('btn-start');
+  lbl.textContent = 'Liste ('+state.eleves.length+')';
+  btn.style.display = state.eleves.length ? 'block' : 'none';
+
+  if (!state.eleves.length) {
+    list.innerHTML = '<div class="empty">Aucun élève — commencez par en ajouter</div>';
+    return;
+  }
+
+  list.innerHTML = state.eleves.map(({nom,sexe}) => {
+    const voies = state.voies[nom]||[];
+    const best  = meilleurNiveau(voies);
+    const meta  = voies.length+' voie'+(voies.length>1?'s':'')+(best?' · <span style="color:'+couleurNiv(best.niveau)+';font-weight:700">↑ '+best.niveau+'</span>':'');
+
+    if (confirmDelNom===nom) {
+      return `<div class="eleve-item fadein">
+        <div class="eleve-left">
+          <span class="sexe-badge ${sexe}">${sexe==='G'?'♂':'♀'}</span>
+          <div><div class="eleve-nom">${esc(nom)}</div><div class="eleve-meta">${meta}</div></div>
+        </div>
+        <div class="confirm-del">
+          <button class="btn-danger" onclick="removeEleve('${esc(nom)}')">Supprimer</button>
+          <button class="btn-ghost"  onclick="cancelDel()">Annuler</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="eleve-item fadein">
+      <div class="eleve-left">
+        <span class="sexe-badge ${sexe}">${sexe==='G'?'♂':'♀'}</span>
+        <div><div class="eleve-nom">${esc(nom)}</div><div class="eleve-meta">${meta}</div></div>
+      </div>
+      <button class="btn-rm" onclick="askConfirmDel('${esc(nom)}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderGrimpe() {
+  const empty   = document.getElementById('grimpe-empty');
+  const content = document.getElementById('grimpe-content');
+
+  if (!state.eleves.length) {
+    empty.style.display='block'; content.style.display='none'; return;
+  }
+  empty.style.display='none'; content.style.display='block';
+
+  // Pills élèves
+  document.getElementById('eleve-pills').innerHTML = state.eleves.map(({nom,sexe})=>`
+    <button class="eleve-pill ${state.selectedEleve===nom?'active':''}" onclick="selectEleve('${esc(nom)}')">
+      <span class="pill-sexe ${sexe}">${sexe==='G'?'♂':'♀'}</span>${esc(nom)}
+    </button>`).join('');
+
+  // Niveaux
+  document.getElementById('niveaux-grid').innerHTML = NIVEAUX_GRIMPE.map(n=>{
+    const c = couleurNiv(n);
+    const active = state.niveauSel===n;
+    return `<button class="niv-btn" onclick="selectNiveau('${n}')"
+      style="border-color:${active?c:'#1e293b'};background:${active?c+'22':'#0d1117'};color:${active?c:'#475569'}">${n}</button>`;
+  }).join('');
+
+  // Secteurs
+  document.getElementById('secteur-grid').innerHTML = SECTEURS.map(s=>`
+    <button class="sect-btn ${state.secteurSel===s?'active':''}" onclick="selectSecteur(${s})">${s}</button>
+  `).join('');
+
+  // Bouton enregistrer
+  const btn = document.getElementById('btn-enregistrer');
+  const sel = state.selectedEleve;
+  if (sel) {
+    const c = couleurNiv(state.niveauSel);
+    btn.style.background=`linear-gradient(135deg,${c},${c}99)`;
+    btn.style.color='#0e1117';
+    btn.style.cursor='pointer';
+    btn.style.boxShadow=`0 4px 20px ${c}44`;
+    btn.textContent=`✓ Enregistrer — ${state.niveauSel} · Secteur ${state.secteurSel}`;
+    btn.disabled=false;
+  } else {
+    btn.style.background='#1e293b'; btn.style.color='#334155';
+    btn.style.cursor='not-allowed'; btn.style.boxShadow='none';
+    btn.textContent='Sélectionnez un élève'; btn.disabled=true;
+  }
+
+  // Live note
+  const liveNote = document.getElementById('live-note');
+  if (sel && (state.voies[sel]||[]).length>0) {
+    liveNote.style.display='grid';
+    const voies   = state.voies[sel]||[];
+    const eleveInfo = state.eleves.find(e=>e.nom===sel);
+    const cotMoy  = cotationMoyenne(voies);
+    const noteCot = NOTE_COTATION[eleveInfo.sexe][cotMoy]??0;
+    const noteDist= +noteDistance(voies.length).toFixed(1);
+    const noteF   = +((noteCot+noteDist)/2).toFixed(1);
+    document.getElementById('live-cot').style.color=couleurNiv(cotMoy);
+    document.getElementById('live-cot').textContent=cotMoy;
+    document.getElementById('live-cot-note').textContent='→ '+noteCot+'/12';
+    document.getElementById('live-dist').textContent=Math.min(voies.length,4)*7+'m';
+    document.getElementById('live-dist-note').textContent='→ '+noteDist+'/12';
+    document.getElementById('live-finale').style.color=couleurNote(noteF);
+    document.getElementById('live-finale').textContent=noteF;
+  } else {
+    liveNote.style.display='none';
+  }
+
+  // Liste voies
+  const vl = document.getElementById('voies-list');
+  if (sel && (state.voies[sel]||[]).length>0) {
+    const voies = [...state.voies[sel]].reverse();
+    const total = state.voies[sel].length;
+    vl.innerHTML = `<div class="label" style="margin-top:20px">${esc(sel)} — ${total} voie${total>1?'s':''}</div>`
+      + voies.map((v,ri)=>{
+          const realIdx = total-1-ri;
+          const c = couleurNiv(v.niveau);
+          return `<div class="voie-row fadein">
+            <div class="voie-left">
+              <span class="niv-tag" style="background:${c}22;color:${c};border:1.5px solid ${c}44">${v.niveau}</span>
+              <span class="voie-sect">Secteur ${v.secteur}</span>
+            </div>
+            <button class="btn-del-voie" onclick="supprimerVoie('${esc(sel)}',${realIdx})">✕</button>
+          </div>`;
+        }).join('');
+  } else {
+    vl.innerHTML='';
+  }
+}
+
+function renderRecap() {
+  const classement = [...state.eleves].map(e=>{
+    const v = state.voies[e.nom]||[];
+    const note = calcNote(v, e.sexe);
+    const cotMoy = cotationMoyenne(v);
+    return {
+      nom:e.nom, sexe:e.sexe, voies:v,
+      note, cotMoy,
+      noteCot: NOTE_COTATION[e.sexe][cotMoy]??0,
+      noteDist: +noteDistance(v.length).toFixed(1),
+      nbVoies: v.length,
+      best: meilleurNiveau(v),
+    };
+  }).sort((a,b)=>b.note-a.note||b.nbVoies-a.nbVoies);
+
+  document.getElementById('recap-label').textContent = 'Classement ('+classement.length+' élève'+(classement.length>1?'s':'')+')';
+
+  const rl = document.getElementById('recap-list');
+  if (!classement.length) { rl.innerHTML='<div class="empty">Aucune donnée enregistrée</div>'; return; }
+
+  const rankColors = ['#f59e0b','#94a3b8','#cd7f32'];
+  const rankBg     = ['rgba(245,158,11,0.08)','rgba(148,163,184,0.05)','rgba(205,127,50,0.05)'];
+
+  rl.innerHTML = classement.map((e,rank)=>{
+    const bc  = rank<3 ? rankColors[rank] : '#1e293b';
+    const bg  = rank<3 ? rankBg[rank]     : 'transparent';
+    const rc  = rank<3 ? rankColors[rank] : '#334155';
+    const voieChips = e.voies.map(v=>{
+      const c=couleurNiv(v.niveau);
+      return `<span class="voie-chip" style="background:${c}1a;color:${c};border:1px solid ${c}33">${v.niveau} S${v.secteur}</span>`;
+    }).join('');
+    const sexBg  = e.sexe==='G'?'rgba(59,130,246,0.15)':'rgba(236,72,153,0.15)';
+    const sexCol = e.sexe==='G'?'#60a5fa':'#f472b6';
+    const bestStr = e.best?`<span style="color:${couleurNiv(e.best.niveau)};font-weight:700">${e.best.niveau}</span>`:'—';
+
+    return `<div class="recap-card fadein" style="border-color:${bc}">
+      <div class="recap-head" style="background:${bg}">
+        <div class="recap-left">
+          <span class="recap-rank" style="color:${rc}">#${rank+1}</span>
+          <span style="font-size:12px;padding:2px 8px;border-radius:5px;font-family:'Syne',sans-serif;font-weight:700;background:${sexBg};color:${sexCol}">${e.sexe==='G'?'♂':'♀'}</span>
+          <div>
+            <div class="recap-name">${esc(e.nom)}</div>
+            <div class="recap-meta">${e.nbVoies} voie${e.nbVoies>1?'s':''} · cot. moy. ${cotHtml(e.cotMoy)} · dist. ${Math.min(e.nbVoies,4)*7}m</div>
+          </div>
+        </div>
+        <div class="recap-note-wrap">
+          <div class="recap-note" style="color:${couleurNote(e.note)}">${e.note}<span style="font-size:12px;color:#475569;font-weight:400">/12</span></div>
+          <div class="recap-note-sub">cot ${e.noteCot} · dist ${e.noteDist}</div>
+        </div>
+      </div>
+      ${e.voies.length?`<div class="recap-voies">${voieChips}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function cotHtml(n) {
+  return `<span style="color:${couleurNiv(n)};font-weight:700">${n}</span>`;
+}
+
+function renderBareme() {
+  // Distance
+  const td = document.getElementById('table-dist');
+  td.innerHTML = `<div class="table-head grid-3"><span>Nb voies</span><span class="tc">Mètres</span><span class="tr">Note /12</span></div>`
+    + [1,2,3,4].map((nb,i)=>{
+        const m=nb*7; const n=+noteDistance(nb).toFixed(1);
+        return `<div class="table-row grid-3 ${i%2===0?'even':'odd'}">
+          <span style="font-size:14px;font-weight:700;font-family:'Syne',sans-serif;color:#6366f1">${nb} voie${nb>1?'s':''}</span>
+          <span class="tc" style="font-size:13px;color:#94a3b8">${m}m</span>
+          <span class="tr" style="font-size:16px;font-weight:700;font-family:'Syne',sans-serif;color:${couleurNote(n)}">${n}</span>
+        </div>`;
+      }).join('');
+
+  // Cotation
+  const tc = document.getElementById('table-cot');
+  const levels = [...NIVEAUX_COTATION].reverse().filter(n=>n!=='/');
+  tc.innerHTML = `<div class="table-head grid-3c"><span>Niveau</span><span class="tc" style="color:#60a5fa">♂ Garçon</span><span class="tr" style="color:#f472b6">♀ Fille</span></div>`
+    + levels.map((niv,i)=>{
+        const c=couleurNiv(niv)||'#94a3b8';
+        const ng=NOTE_COTATION.G[niv]; const nf=NOTE_COTATION.F[niv];
+        return `<div class="table-row grid-3c ${i%2===0?'even':'odd'}">
+          <span style="display:inline-block;background:${c}22;color:${c};border:1.5px solid ${c}44;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;width:fit-content">${niv}</span>
+          <span class="tc" style="font-size:15px;font-weight:700;font-family:'Syne',sans-serif;color:${couleurNote(ng)}">${ng}</span>
+          <span class="tr" style="font-size:15px;font-weight:700;font-family:'Syne',sans-serif;color:${couleurNote(nf)}">${nf}</span>
+        </div>`;
+      }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+setSexe(state.sexeInput);
+render();
+</script>
+</body>
+</html>
